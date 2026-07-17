@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <%- include('../partials/head', { seo: typeof seo !== 'undefined' ? seo : undefined }) %>
+    </head>
+    <body
+        class="font-sans antialiased bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100 selection:bg-brand-400/30"
+    >
+
+	<%- include('../partials/header') %>
+
+            <%- include('../partials/breadcrumbs', { breadcrumbs: typeof breadcrumbs !== 'undefined' ? breadcrumbs : [] }) %>
+
+            <main
+                class="relative z-10 flex-1 mx-auto w-full max-w-7xl px-6 lg:px-8 pb-24"
+            >
+                <section class="pt-12 pb-10 text-center">
+                    <h2
+                        class="text-5xl font-black leading-none tracking-tight text-slate-950 dark:text-white sm:text-6xl lg:text-7xl"
+                    >
+                        <span
+                            class="bg-gradient-to-r from-brand-500 via-cyan-500 to-fuchsia-500 bg-clip-text text-transparent"
+                        >
+                            <%= project.name %>
+                        </span>
+                    </h2>
+                    <p
+                        class="mx-auto mt-5 max-w-xl text-lg leading-8 text-slate-600 dark:text-slate-300"
+                    >
+                       <%= project.text %>.
+                    </p>
+                    <% if (category) { %>
+                    <div class="mt-6 flex justify-center">
+                        <a
+                            href="/category/<%= category.id %>"
+                            class="inline-flex items-center gap-1.5 rounded-full border border-brand-300 bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-700 transition hover:bg-brand-100 dark:border-brand-400/30 dark:bg-brand-400/10 dark:text-brand-200"
+                        >
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" />
+                                <path d="M6 6h.008" />
+                            </svg>
+                            <%= category.name %>
+                        </a>
+                    </div>
+                    <% } %>
+
+                    <% if (project.site_url || project.live_demo || project.filename) { %>
+                    <div class="mt-6 flex flex-wrap justify-center gap-3">
+                      <% if (project.site_url) { %>
+                      <a href="<%= project.site_url %>" target="_blank" rel="noopener"
+                         class="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-white/15 dark:bg-white/5 dark:text-slate-200">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg>
+                        Visit Website
+                      </a>
+                      <% } %>
+                      <% if (project.live_demo) { %>
+                      <a href="<%= project.live_demo %>" target="_blank" rel="noopener"
+                         class="inline-flex items-center gap-2 rounded-full bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-600">
+                        Live Demo
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                      </a>
+                      <% } %>
+                      <% if (project.filename) { %>
+                      <a href="/download/project/<%= project.id %>"
+                         class="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+                        Download
+                      </a>
+                      <% } %>
+                    </div>
+                    <% } %>
+
+                    <% if (tags && tags.length) { %>
+                    <div class="mt-5 flex flex-wrap justify-center gap-2">
+                      <% tags.forEach(function (tag) { %>
+                      <a href="/tag/<%= tag.id %>"
+                         class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600 transition hover:bg-brand-50 hover:text-brand-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
+                        #<%= tag.name %>
+                      </a>
+                      <% }); %>
+                    </div>
+                    <% } %>
+                </section>
+
+                <% if (descriptionHtml) { %>
+                <section class="mx-auto mb-12 max-w-2xl">
+                  <div class="markdown rounded-[1.5rem] border border-brand-200/60 bg-brand-50/60 px-6 py-5 text-left text-base leading-relaxed text-slate-700 shadow-panelLight dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:shadow-panelDark">
+                    <%- descriptionHtml %>
+                  </div>
+                </section>
+                <% } %>
+
+                <% if (images && images.length) { %>
+                <section class="pb-16" data-gallery>
+                  <h3 class="mb-6 text-center text-lg font-bold text-slate-900 dark:text-white">Screenshots</h3>
+                  <div class="grid grid-cols-1 gap-[10px] sm:grid-cols-2 lg:grid-cols-3">
+                    <% images.forEach(function (img, i) { %>
+                    <div data-gallery-item data-index="<%= i %>" data-src="<%= img.path %>"
+                      class="group relative aspect-video cursor-pointer overflow-hidden rounded-[14px] border border-slate-200 bg-slate-100 shadow-card transition-[transform,box-shadow] duration-200 hover:-translate-y-[3px] hover:shadow-card-hover dark:border-white/10 dark:bg-white/5">
+                      <img src="<%= img.thumb_path || img.path %>" alt="Screenshot <%= i + 1 %>" loading="lazy" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                      <span class="absolute left-2 top-[6px] rounded-full bg-white/90 px-[7px] py-[2px] text-[11px] font-extrabold text-slate-900 backdrop-blur"><%= i + 1 %></span>
+                      <div class="absolute inset-0 flex items-center justify-center bg-black/[0.35] opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                        <div class="flex h-9 w-9 items-center justify-center rounded-full bg-white/95 shadow-[0_4px_16px_rgba(0,0,0,0.2)]">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2d88ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>
+                        </div>
+                      </div>
+                    </div>
+                    <% }); %>
+                  </div>
+                </section>
+                <% } %>
+            </main>
+
+	    <%- include('../partials/footer') %>
+        </div>
+
+        <script src="/js/gallery-lightbox.js"></script>
+    </body>
+</html>

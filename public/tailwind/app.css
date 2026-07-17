@@ -1,0 +1,140 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+.markdown > :first-child {
+  margin-top: 0;
+}
+.markdown > :last-child {
+  margin-bottom: 0;
+}
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4 {
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 1.2em 0 0.5em;
+}
+.markdown h1 {
+  font-size: 1.5em;
+}
+.markdown h2 {
+  font-size: 1.3em;
+}
+.markdown h3 {
+  font-size: 1.15em;
+}
+.markdown h4 {
+  font-size: 1em;
+}
+.markdown p {
+  margin: 0.75em 0;
+}
+.markdown ul,
+.markdown ol {
+  margin: 0.75em 0;
+  padding-left: 1.5em;
+}
+.markdown ul {
+  list-style: disc;
+}
+.markdown ol {
+  list-style: decimal;
+}
+.markdown li {
+  margin: 0.25em 0;
+}
+.markdown a {
+  color: #2d88ff;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.markdown a:hover {
+  color: #1d6fe0;
+}
+.markdown strong {
+  font-weight: 700;
+}
+.markdown em {
+  font-style: italic;
+}
+.markdown blockquote {
+  border-left: 3px solid rgba(45, 136, 255, 0.4);
+  padding-left: 1em;
+  margin: 0.75em 0;
+  color: inherit;
+  opacity: 0.85;
+}
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  background: rgba(100, 116, 139, 0.16);
+  padding: 0.1em 0.35em;
+  border-radius: 0.3em;
+}
+.markdown pre {
+  background: rgba(15, 23, 42, 0.9);
+  color: #e2e8f0;
+  padding: 0.9em 1.1em;
+  border-radius: 0.6em;
+  overflow-x: auto;
+  margin: 0.75em 0;
+}
+.markdown pre code {
+  background: none;
+  padding: 0;
+  font-size: 0.85em;
+  color: inherit;
+}
+.markdown hr {
+  border: 0;
+  border-top: 1px solid rgba(100, 116, 139, 0.3);
+  margin: 1.25em 0;
+}
+.markdown img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.6em;
+  margin: 0.5em 0;
+}
+.markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75em 0;
+  font-size: 0.95em;
+}
+.markdown th,
+.markdown td {
+  border: 1px solid rgba(100, 116, 139, 0.3);
+  padding: 0.4em 0.6em;
+  text-align: left;
+}
+.markdown th {
+  font-weight: 600;
+  background: rgba(100, 116, 139, 0.1);
+}
+
+body {
+  background:
+    radial-gradient(
+      circle at 10% 10%,
+      rgba(45, 136, 255, 0.1),
+      transparent 22%
+    ),
+    radial-gradient(
+      circle at 90% 15%,
+      rgba(168, 85, 247, 0.08),
+      transparent 22%
+    ),
+    radial-gradient(
+      circle at 50% 100%,
+      rgba(14, 165, 233, 0.08),
+      transparent 26%
+    ),
+    #f8fafc;
+}
