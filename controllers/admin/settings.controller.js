@@ -28,7 +28,10 @@ function renderSettingsPage(req, res) {
       maintenanceHeading: config.site.maintenanceHeading,
       maintenanceMessage: config.site.maintenanceMessage,
       seoBaseUrl: settingsService.getString("seo_base_url", ""),
-      seoDefaultDescription: settingsService.getString("seo_default_description", ""),
+      seoDefaultDescription: settingsService.getString(
+        "seo_default_description",
+        "",
+      ),
       seoOgImage: settingsService.getString("seo_og_image", ""),
       seoTwitterHandle: settingsService.getString("seo_twitter_handle", ""),
       seoDiscourage: config.seo.discourage,
@@ -61,7 +64,9 @@ function validateSettings(body) {
 
   const adminPerPage = parseInt(body.admin_items_per_page, 10);
   if (Number.isNaN(adminPerPage) || adminPerPage < 1) {
-    return { error: "Admin projects per page must be a positive whole number." };
+    return {
+      error: "Admin projects per page must be a positive whole number.",
+    };
   }
 
   const fromEmail = (body.email_from_email || "").trim();
@@ -71,7 +76,8 @@ function validateSettings(body) {
 
   const useSendmail = body.email_transport === "sendmail";
 
-  const sendmailPath = (body.email_sendmail_path || "").trim() || "/usr/sbin/sendmail";
+  const sendmailPath =
+    (body.email_sendmail_path || "").trim() || "/usr/sbin/sendmail";
   if (!config.allowedSendmailPaths().includes(sendmailPath)) {
     return {
       error: `The sendmail path must be one of: ${config.allowedSendmailPaths().join(", ")}.`,
@@ -145,9 +151,7 @@ function updateSettings(req, res) {
     settingsService.setMany(toSave);
     res.json({ success: true });
   } catch (err) {
-    res
-      .status(500)
-      .json({ success: false, message: "Error saving settings." });
+    res.status(500).json({ success: false, message: "Error saving settings." });
   }
 }
 
@@ -211,7 +215,9 @@ function removeOgImage(req, res) {
     deletePublicUpload(previous);
     res.json({ success: true });
   } catch (error) {
-    res.status(500).json({ success: false, message: "Error removing OG image." });
+    res
+      .status(500)
+      .json({ success: false, message: "Error removing OG image." });
   }
 }
 

@@ -8,8 +8,7 @@ function envPositiveInt(name, fallback) {
 }
 
 const authLimiterConfig = {
-  windowMs:
-    envPositiveInt("AUTH_RATE_LIMIT_WINDOW_MS", FIFTEEN_MINUTES_IN_MS),
+  windowMs: envPositiveInt("AUTH_RATE_LIMIT_WINDOW_MS", FIFTEEN_MINUTES_IN_MS),
 
   max: envPositiveInt("AUTH_RATE_LIMIT_MAX", 5),
 
@@ -22,8 +21,10 @@ const authLimiterConfig = {
 };
 
 const contactLimiterConfig = {
-  windowMs:
-    envPositiveInt("CONTACT_RATE_LIMIT_WINDOW_MS", FIFTEEN_MINUTES_IN_MS),
+  windowMs: envPositiveInt(
+    "CONTACT_RATE_LIMIT_WINDOW_MS",
+    FIFTEEN_MINUTES_IN_MS,
+  ),
 
   max: envPositiveInt("CONTACT_RATE_LIMIT_MAX", 5),
 

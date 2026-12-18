@@ -16,8 +16,8 @@ async function sendTestEmail(recipientEmail) {
   }
 
   const mailOptions = {
-    from: fromAddress, 
-    to: recipientEmail, 
+    from: fromAddress,
+    to: recipientEmail,
     subject: "Nodemailer Test Email from Portfolio",
     text: "Hello World! Your Nodemailer configuration is working correctly.",
     html: "<h1>Hello World!</h1><p>Your Nodemailer configuration is working correctly.</p>",
@@ -28,7 +28,10 @@ async function sendTestEmail(recipientEmail) {
     const info = await transporter.sendMail(mailOptions);
     console.log("Email sent successfully!");
     console.log("Message ID:", info.messageId);
-    console.log("Preview URL (if using Ethereal/Mailtrap):", nodemailer.getTestMessageUrl(info));
+    console.log(
+      "Preview URL (if using Ethereal/Mailtrap):",
+      nodemailer.getTestMessageUrl(info),
+    );
     return true;
   } catch (error) {
     console.error("Failed to send email.");

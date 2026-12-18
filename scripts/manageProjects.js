@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 
-
 require("dotenv").config();
 
 const fs = require("fs");
@@ -54,9 +53,12 @@ function copyGalleryFile(filePath, projectId) {
 }
 
 function checkImagePath(filePath, label) {
-  if (!fs.existsSync(filePath)) throw new Error(`${label} file not found: "${filePath}"`);
+  if (!fs.existsSync(filePath))
+    throw new Error(`${label} file not found: "${filePath}"`);
   if (!isAllowedImageName(filePath)) {
-    throw new Error(`${label} must be a PNG, JPEG, GIF, WebP or AVIF file: "${filePath}"`);
+    throw new Error(
+      `${label} must be a PNG, JPEG, GIF, WebP or AVIF file: "${filePath}"`,
+    );
   }
 }
 
@@ -72,7 +74,8 @@ function checkGalleryList(rawList) {
 function checkProjectFile(value) {
   if (!value) return { copyFrom: null, name: "" };
   if (value.includes("/") || value.includes("\\")) {
-    if (!fs.existsSync(value)) throw new Error(`Project file not found: "${value}"`);
+    if (!fs.existsSync(value))
+      throw new Error(`Project file not found: "${value}"`);
     return { copyFrom: value, name: "" };
   }
   if (!downloadExists(value)) {
@@ -130,7 +133,9 @@ async function handleAddProject(argv) {
       newProjectData.id = await prompter.question(
         "Project ID (optional, press Enter to auto-generate): ",
       );
-      newProjectData.text = await prompter.question("Short description/tagline: ");
+      newProjectData.text = await prompter.question(
+        "Short description/tagline: ",
+      );
       newProjectData.filename = await prompter.question(
         "Project file (filename if already in private_downloads/, or full path to copy): ",
       );
@@ -206,11 +211,11 @@ async function handleAddProject(argv) {
 
   const sticky = toBool(newProjectData.sticky) ? 1 : 0;
 
-  const noindex =
-    toBool(newProjectData.private || newProjectData.noindex) ? 1 : 0;
+  const noindex = toBool(newProjectData.private || newProjectData.noindex)
+    ? 1
+    : 0;
 
-  const categoryId =
-    (newProjectData.category || "").toString().trim() || null;
+  const categoryId = (newProjectData.category || "").toString().trim() || null;
   if (categoryId && !categoryService.getCategoryById(categoryId)) {
     throw new Error(
       `❌ Error: Category "${categoryId}" not found. Leave it blank, or create the category in the admin panel first.`,
@@ -219,33 +224,45 @@ async function handleAddProject(argv) {
 
   const note = (newProjectData.note || "").toString();
 
-  const siteUrl = (
-    newProjectData.site_url ||
-    newProjectData["site-url"] ||
-    ""
-  ).toString().trim();
+  const siteUrl = (newProjectData.site_url || newProjectData["site-url"] || "")
+    .toString()
+    .trim();
   const liveDemo = (
     newProjectData.live_demo ||
     newProjectData["live-demo"] ||
     ""
-  ).toString().trim();
-  for (const [label, value] of [["Website URL", siteUrl], ["Live demo URL", liveDemo]]) {
+  )
+    .toString()
+    .trim();
+  for (const [label, value] of [
+    ["Website URL", siteUrl],
+    ["Live demo URL", liveDemo],
+  ]) {
     if (value && !isHttpUrl(value)) {
-      throw new Error(`❌ Error: ${label} must start with http:// or https://: "${value}"`);
+      throw new Error(
+        `❌ Error: ${label} must start with http:// or https://: "${value}"`,
+      );
     }
   }
 
-  const tagsInput = (newProjectData.tags || newProjectData.tag || "").toString();
+  const tagsInput = (
+    newProjectData.tags ||
+    newProjectData.tag ||
+    ""
+  ).toString();
 
   const imageInput = (newProjectData.image || "").toString().trim();
   const imageIsUrl = isHttpUrl(imageInput);
   if (imageInput && !imageIsUrl) checkImagePath(imageInput, "Image");
-  const download = checkProjectFile((newProjectData.filename || "").toString().trim());
+  const download = checkProjectFile(
+    (newProjectData.filename || "").toString().trim(),
+  );
   const galleryPaths = checkGalleryList(newProjectData.gallery);
 
   const copied = { image: "", download: "", gallery: [], thumbs: [] };
   try {
-    const image = imageInput && !imageIsUrl ? copyImageFile(imageInput) : imageInput;
+    const image =
+      imageInput && !imageIsUrl ? copyImageFile(imageInput) : imageInput;
     if (image && !imageIsUrl) {
       copied.image = image;
       console.log(`  Copied image → ${image}`);
@@ -287,12 +304,17 @@ async function handleAddProject(argv) {
       projectService.createProject(newProject);
       if (tagsInput.trim()) tagService.setProjectTags(newProject.id, tagsInput);
       if (copied.gallery.length) {
-        projectImageService.addImages(newProject.id, copied.gallery, copied.thumbs);
+        projectImageService.addImages(
+          newProject.id,
+          copied.gallery,
+          copied.thumbs,
+        );
       }
     })();
 
     if (tagsInput.trim()) console.log(`  Tags set: ${tagsInput.trim()}`);
-    if (copied.gallery.length) console.log(`  Screenshots added: ${copied.gallery.length}`);
+    if (copied.gallery.length)
+      console.log(`  Screenshots added: ${copied.gallery.length}`);
     console.log("\n✅ Success! Project has been added to the database:");
     console.log(JSON.stringify(newProject, null, 2));
   } catch (error) {
@@ -336,18 +358,26 @@ async function handleDeleteProject(projectIdToDelete, deleteFile = false) {
         const name = path.basename(projectToDelete.filename);
         const filePath = path.join(DOWNLOADS_DIR, name);
         if (projectService.isFilenameInUse(projectToDelete.filename)) {
-          console.log(`  Kept downloadable file: private_downloads/${name} (another project uses it)`);
+          console.log(
+            `  Kept downloadable file: private_downloads/${name} (another project uses it)`,
+          );
         } else if (fs.existsSync(filePath)) {
           fs.unlinkSync(filePath);
           console.log(`  Deleted downloadable file: private_downloads/${name}`);
         } else {
-          console.log(`  Downloadable file not found on disk (nothing to delete): ${projectToDelete.filename}`);
+          console.log(
+            `  Downloadable file not found on disk (nothing to delete): ${projectToDelete.filename}`,
+          );
         }
       } else if (projectToDelete.filename) {
-        console.log(`  Kept downloadable file: private_downloads/${projectToDelete.filename} (use --delete-file to remove it)`);
+        console.log(
+          `  Kept downloadable file: private_downloads/${projectToDelete.filename} (use --delete-file to remove it)`,
+        );
       }
 
-      console.log(`\n✅ Success! Project "${projectIdToDelete}" has been deleted.`);
+      console.log(
+        `\n✅ Success! Project "${projectIdToDelete}" has been deleted.`,
+      );
     } else {
       console.log("\nDeletion cancelled by user.");
     }

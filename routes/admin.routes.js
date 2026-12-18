@@ -68,7 +68,12 @@ const uploadFields = buildUploadFields([
 
 router.post("/api/projects", requireAuth, uploadFields, projects.createProject);
 router.post("/api/projects/reorder", requireAuth, projects.reorderProjects);
-router.put("/api/projects/:id", requireAuth, uploadFields, projects.updateProject);
+router.put(
+  "/api/projects/:id",
+  requireAuth,
+  uploadFields,
+  projects.updateProject,
+);
 router.delete("/api/projects/:id", requireAuth, projects.deleteProject);
 
 module.exports = router;

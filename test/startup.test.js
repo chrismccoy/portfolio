@@ -37,16 +37,23 @@ test("the server refuses to start without SESSION_SECRET", async () => {
     PORT: "0",
     DB_PATH: path.join(tmp, "no-secret.db"),
   });
-  assert.equal(result.timedOut, false, "the server must exit instead of serving");
+  assert.equal(
+    result.timedOut,
+    false,
+    "the server must exit instead of serving",
+  );
   assert.notEqual(result.code, 0);
   assert.match(result.output, /SESSION_SECRET/);
 });
 
 test("a DB_PATH in a folder that does not exist yet still opens", async () => {
   const dbPath = path.join(tmp, "nested", "deeper", "app.db");
-  const result = await run(["-e", `require(${JSON.stringify(path.join(ROOT, "db/database"))})`], {
-    DB_PATH: dbPath,
-  });
+  const result = await run(
+    ["-e", `require(${JSON.stringify(path.join(ROOT, "db/database"))})`],
+    {
+      DB_PATH: dbPath,
+    },
+  );
   assert.equal(result.code, 0, result.output);
   assert.ok(fs.existsSync(dbPath));
 });
@@ -74,8 +81,20 @@ test("an older database gets the columns added since it was created", async () =
   const result = await run(["-e", script], { DB_PATH: dbPath });
   assert.equal(result.code, 0, result.output);
   const info = JSON.parse(result.output.trim().split("\n").pop());
-  for (const col of ["text", "filename", "image", "description", "sticky", "sort_order",
-    "note", "category_id", "site_url", "live_demo", "noindex", "created_at"]) {
+  for (const col of [
+    "text",
+    "filename",
+    "image",
+    "description",
+    "sticky",
+    "sort_order",
+    "note",
+    "category_id",
+    "site_url",
+    "live_demo",
+    "noindex",
+    "created_at",
+  ]) {
     assert.ok(info.projects.includes(col), `projects.${col} is missing`);
   }
   assert.ok(info.images.includes("thumb_path"));

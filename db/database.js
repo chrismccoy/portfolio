@@ -2,7 +2,8 @@ const Database = require("better-sqlite3");
 const fs = require("fs");
 const path = require("path");
 
-const DB_PATH = process.env.DB_PATH || path.join(__dirname, "..", "data", "portfolio.db");
+const DB_PATH =
+  process.env.DB_PATH || path.join(__dirname, "..", "data", "portfolio.db");
 
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 
@@ -89,7 +90,12 @@ const ADDED_COLUMNS = {
 
 function addMissingColumns() {
   for (const [table, columns] of Object.entries(ADDED_COLUMNS)) {
-    const existing = new Set(db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name));
+    const existing = new Set(
+      db
+        .prepare(`PRAGMA table_info(${table})`)
+        .all()
+        .map((c) => c.name),
+    );
     for (const [column, definition] of Object.entries(columns)) {
       if (!existing.has(column)) {
         db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);

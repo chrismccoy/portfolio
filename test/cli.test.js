@@ -22,15 +22,27 @@ test.before(() => {
 });
 test.after(() => {
   removeNewFiles(snapshot);
-  fs.rmSync(path.join(ROOT, "public", "escape"), { recursive: true, force: true });
+  fs.rmSync(path.join(ROOT, "public", "escape"), {
+    recursive: true,
+    force: true,
+  });
   fs.rmSync(tmp, { recursive: true, force: true });
 });
 
 function run(script, args, opts = {}) {
-  const env = { PATH: process.env.PATH, HOME: tmp, DB_PATH: dbPath, ...(opts.env || {}) };
-  for (const key of Object.keys(env)) if (env[key] === undefined) delete env[key];
+  const env = {
+    PATH: process.env.PATH,
+    HOME: tmp,
+    DB_PATH: dbPath,
+    ...(opts.env || {}),
+  };
+  for (const key of Object.keys(env))
+    if (env[key] === undefined) delete env[key];
   return new Promise((resolve) => {
-    const child = spawn(process.execPath, [script, ...args], { cwd: opts.cwd || tmp, env });
+    const child = spawn(process.execPath, [script, ...args], {
+      cwd: opts.cwd || tmp,
+      env,
+    });
     let output = "";
     child.stdout.on("data", (d) => (output += d));
     child.stderr.on("data", (d) => (output += d));
@@ -57,7 +69,10 @@ function projectIds() {
   if (!fs.existsSync(dbPath)) return [];
   const db = new Database(dbPath, { readonly: true });
   try {
-    return db.prepare("SELECT id FROM projects").all().map((r) => r.id);
+    return db
+      .prepare("SELECT id FROM projects")
+      .all()
+      .map((r) => r.id);
   } finally {
     db.close();
   }
@@ -67,9 +82,15 @@ test("manageProjects reads DB_PATH from .env before opening the database", async
   const dir = fs.mkdtempSync(path.join(tmp, "envdir-"));
   const fromEnv = path.join(dir, "from-env.db");
   fs.writeFileSync(path.join(dir, ".env"), `DB_PATH=${fromEnv}\n`);
-  const result = await run(MANAGE, ["--help"], { cwd: dir, env: { DB_PATH: undefined } });
+  const result = await run(MANAGE, ["--help"], {
+    cwd: dir,
+    env: { DB_PATH: undefined },
+  });
   assert.equal(result.code, 0, result.output);
-  assert.ok(fs.existsSync(fromEnv), "the database named in .env must be the one opened");
+  assert.ok(
+    fs.existsSync(fromEnv),
+    "the database named in .env must be the one opened",
+  );
 });
 
 test("manageProjects help names the real database location", async () => {
@@ -78,7 +99,10 @@ test("manageProjects help names the real database location", async () => {
 });
 
 test("an option value containing = is kept whole", async () => {
-  const result = await run(MANAGE, ["--name=Equals", "--site-url=https://x.test/?a=b&c=d"]);
+  const result = await run(MANAGE, [
+    "--name=Equals",
+    "--site-url=https://x.test/?a=b&c=d",
+  ]);
   assert.equal(result.code, 0, result.output);
   assert.equal(projectRow("equals").site_url, "https://x.test/?a=b&c=d");
 });
@@ -97,13 +121,19 @@ test("a name without Latin letters still gets a usable ID", async () => {
 });
 
 test("a missing screenshot stops the add before anything is saved", async () => {
-  const result = await run(MANAGE, ["--name=Gallery Missing", "--gallery=/no/such/shot.png"]);
+  const result = await run(MANAGE, [
+    "--name=Gallery Missing",
+    "--gallery=/no/such/shot.png",
+  ]);
   assert.notEqual(result.code, 0);
   assert.equal(projectRow("gallery-missing"), undefined);
 });
 
 test("a bare download file name must exist in private_downloads", async () => {
-  const result = await run(MANAGE, ["--name=No Download", "--filename=not-there-at-all.zip"]);
+  const result = await run(MANAGE, [
+    "--name=No Download",
+    "--filename=not-there-at-all.zip",
+  ]);
   assert.notEqual(result.code, 0);
   assert.equal(projectRow("no-download"), undefined);
 });
@@ -116,12 +146,18 @@ test("copying a download file never overwrites an existing one", async () => {
   const source = path.join(tmp, name);
   fs.writeFileSync(source, "new upload");
 
-  const result = await run(MANAGE, ["--name=Dup Download", `--filename=${source}`]);
+  const result = await run(MANAGE, [
+    "--name=Dup Download",
+    `--filename=${source}`,
+  ]);
   assert.equal(result.code, 0, result.output);
   assert.equal(fs.readFileSync(existing, "utf8"), "already here");
   const stored = projectRow("dup-download").filename;
   assert.notEqual(stored, name);
-  assert.equal(fs.readFileSync(path.join(DOWNLOADS, stored), "utf8"), "new upload");
+  assert.equal(
+    fs.readFileSync(path.join(DOWNLOADS, stored), "utf8"),
+    "new upload",
+  );
 });
 
 function closedPort() {
@@ -137,7 +173,9 @@ function closedPort() {
 async function emailDb(extra) {
   const file = path.join(tmp, `email-${Date.now()}-${Math.random()}.db`);
   const db = new Database(file);
-  db.exec("CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL DEFAULT '')");
+  db.exec(
+    "CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL DEFAULT '')",
+  );
   const insert = db.prepare("INSERT INTO settings (key, value) VALUES (?, ?)");
   const settings = {
     email_use_sendmail: "0",
@@ -152,13 +190,17 @@ async function emailDb(extra) {
 
 test("test-email exits with 1 when the message cannot be sent", async () => {
   const db = await emailDb({ email_from_email: "site@example.com" });
-  const result = await run(TEST_EMAIL, ["nobody@example.invalid"], { env: { DB_PATH: db } });
+  const result = await run(TEST_EMAIL, ["nobody@example.invalid"], {
+    env: { DB_PATH: db },
+  });
   assert.equal(result.code, 1, result.output);
 });
 
 test("test-email stops before sending when no From address is set", async () => {
   const db = await emailDb({});
-  const result = await run(TEST_EMAIL, ["nobody@example.invalid"], { env: { DB_PATH: db } });
+  const result = await run(TEST_EMAIL, ["nobody@example.invalid"], {
+    env: { DB_PATH: db },
+  });
   assert.equal(result.code, 1, result.output);
   assert.equal(result.output.includes("Attempting to send"), false);
 });

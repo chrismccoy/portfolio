@@ -66,7 +66,9 @@ test("two uploads with the same download file name do not overwrite each other",
     cookie,
     multipart: projectForm(
       { name: "Second" },
-      { projectfile: { name, content: "second file", type: "application/zip" } },
+      {
+        projectfile: { name, content: "second file", type: "application/zip" },
+      },
     ),
   });
   assert.equal(a.status, 201);
@@ -75,12 +77,16 @@ test("two uploads with the same download file name do not overwrite each other",
   const fb = projectService.getProjectById(b.json().project.id).filename;
   assert.notEqual(fa, fb);
   assert.equal(fs.readFileSync(path.join(DOWNLOADS, fa), "utf8"), "first file");
-  assert.equal(fs.readFileSync(path.join(DOWNLOADS, fb), "utf8"), "second file");
+  assert.equal(
+    fs.readFileSync(path.join(DOWNLOADS, fb), "utf8"),
+    "second file",
+  );
 });
 
 test("a failed create removes the files it uploaded", async () => {
   const count = () =>
-    newFilesSince(snapshot, UPLOADS).length + newFilesSince(snapshot, DOWNLOADS).length;
+    newFilesSince(snapshot, UPLOADS).length +
+    newFilesSince(snapshot, DOWNLOADS).length;
   const before = count();
   const original = projectService.createProject;
   projectService.createProject = () => {
@@ -93,7 +99,11 @@ test("a failed create removes the files it uploaded", async () => {
         { name: "Doomed" },
         {
           image: { name: "card.png", content: pngBytes(), type: "image/png" },
-          projectfile: { name: `doomed-${Date.now()}.zip`, content: "x", type: "application/zip" },
+          projectfile: {
+            name: `doomed-${Date.now()}.zip`,
+            content: "x",
+            type: "application/zip",
+          },
         },
       ),
     });
@@ -116,7 +126,11 @@ test("the update reply is the stored row, without stray request fields", async (
   });
   const res = await app.request("PUT", "/admin/api/projects/reply-shape", {
     cookie,
-    multipart: projectForm({ name: "Renamed", tags: "a, b", delete_images: "x" }),
+    multipart: projectForm({
+      name: "Renamed",
+      tags: "a, b",
+      delete_images: "x",
+    }),
   });
   assert.equal(res.status, 200);
   const { project } = res.json();
@@ -156,7 +170,10 @@ test("a failed update keeps the old card image and removes the new upload", asyn
     projectService.updateProject = original;
   }
   await settle();
-  assert.ok(fs.existsSync(oldFile), "the old card image must survive a failed update");
+  assert.ok(
+    fs.existsSync(oldFile),
+    "the old card image must survive a failed update",
+  );
   assert.equal(newFilesSince(snapshot, UPLOADS).length, uploadsBefore);
 });
 
@@ -167,7 +184,11 @@ test("deleting a project removes its card image and download file", async () => 
       { name: "To delete" },
       {
         image: { name: "card.png", content: pngBytes(), type: "image/png" },
-        projectfile: { name: `delete-me-${Date.now()}.zip`, content: "x", type: "application/zip" },
+        projectfile: {
+          name: `delete-me-${Date.now()}.zip`,
+          content: "x",
+          type: "application/zip",
+        },
       },
     ),
   });
@@ -178,7 +199,9 @@ test("deleting a project removes its card image and download file", async () => 
   assert.ok(fs.existsSync(imageFile));
   assert.ok(fs.existsSync(downloadFile));
 
-  const del = await app.request("DELETE", `/admin/api/projects/${stored.id}`, { cookie });
+  const del = await app.request("DELETE", `/admin/api/projects/${stored.id}`, {
+    cookie,
+  });
   assert.equal(del.status, 200);
   await settle();
   assert.equal(fs.existsSync(imageFile), false);
@@ -206,7 +229,10 @@ test("rejects a reorder with duplicate IDs and leaves the order alone", async ()
     json: { order: [order[0], order[0]], startIndex: 0 },
   });
   assert.equal(res.status, 400);
-  assert.deepEqual(projectService.getAllProjects().map((p) => p.id), order);
+  assert.deepEqual(
+    projectService.getAllProjects().map((p) => p.id),
+    order,
+  );
 });
 
 test("rejects a reorder whose IDs are not the projects on that page", async () => {
@@ -216,7 +242,10 @@ test("rejects a reorder whose IDs are not the projects on that page", async () =
     json: { order: ["not-a-project", order[1]], startIndex: 0 },
   });
   assert.equal(res.status, 400);
-  assert.deepEqual(projectService.getAllProjects().map((p) => p.id), order);
+  assert.deepEqual(
+    projectService.getAllProjects().map((p) => p.id),
+    order,
+  );
 });
 
 test("rejects a reorder that starts past the end of the list", async () => {

@@ -4,7 +4,13 @@ setupEnv({ MAINTENANCE_RETRY_AFTER_SECONDS: "120" });
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const path = require("node:path");
-const { ROOT, startApp, snapshotFiles, removeNewFiles, settle } = require("./helpers/app");
+const {
+  ROOT,
+  startApp,
+  snapshotFiles,
+  removeNewFiles,
+  settle,
+} = require("./helpers/app");
 
 const projectService = require(path.join(ROOT, "services/project.service"));
 const tagService = require(path.join(ROOT, "services/tag.service"));
@@ -63,7 +69,12 @@ test("robots.txt does not use a malformed Host header", async () => {
 test("the sitemap lists only tags that have listed projects", async () => {
   const base = { text: "", filename: "", image: "", description: "" };
   projectService.createProject({ ...base, id: "listed", name: "Listed" });
-  projectService.createProject({ ...base, id: "unlisted", name: "Unlisted", noindex: 1 });
+  projectService.createProject({
+    ...base,
+    id: "unlisted",
+    name: "Unlisted",
+    noindex: 1,
+  });
   tagService.setProjectTags("listed", "shown");
   tagService.setProjectTags("unlisted", "hidden");
 
@@ -121,7 +132,10 @@ test("a stored file name that points at the download folder itself is never sent
   };
   try {
     const base = { text: "", image: "", description: "" };
-    for (const [id, filename] of [["dl-slash", "/"], ["dl-dot", "."]]) {
+    for (const [id, filename] of [
+      ["dl-slash", "/"],
+      ["dl-dot", "."],
+    ]) {
       projectService.createProject({ ...base, id, name: id, filename });
       const res = await app.request("GET", `/download/project/${id}`);
       assert.equal(res.status, 404);

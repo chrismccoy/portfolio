@@ -33,7 +33,8 @@ function guardPaths(urls, guard) {
     }
 
     let normalized = path.posix.normalize(decoded);
-    if (normalized.length > 1) normalized = normalized.replace(/\/+$/, "") || "/";
+    if (normalized.length > 1)
+      normalized = normalized.replace(/\/+$/, "") || "/";
 
     if (guarded.has(normalized.toLowerCase())) return guard(req, res, next);
     return next();

@@ -1,11 +1,11 @@
 document.addEventListener("DOMContentLoaded", () => {
   const tableBody = document.getElementById("projects-table-body");
   const projectsViewContainer = document.getElementById(
-    "projects-view-container"
+    "projects-view-container",
   );
   const emptyStateMessage = document.getElementById("empty-state-message");
   const projectsTableContainer = document.getElementById(
-    "projects-table-container"
+    "projects-table-container",
   );
 
   const toast = document.getElementById("toast-notification");
@@ -46,7 +46,10 @@ document.addEventListener("DOMContentLoaded", () => {
     toast.classList.remove("bg-yellow-300", "bg-red-400");
     toast.classList.add(type === "success" ? "bg-yellow-300" : "bg-red-400");
     toast.classList.remove("hidden");
-    toastTimer = setTimeout(() => toast.classList.add("hidden"), TOAST_TIMEOUT_MS);
+    toastTimer = setTimeout(
+      () => toast.classList.add("hidden"),
+      TOAST_TIMEOUT_MS,
+    );
   };
 
   async function handleTableClick(event) {
@@ -192,7 +195,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const restoreOrder = (order) => {
     const rows = new Map(
-      [...tableBody.querySelectorAll("tr[data-id]")].map((row) => [row.dataset.id, row]),
+      [...tableBody.querySelectorAll("tr[data-id]")].map((row) => [
+        row.dataset.id,
+        row,
+      ]),
     );
     for (const id of order) {
       if (rows.has(id)) tableBody.appendChild(rows.get(id));
@@ -207,7 +213,8 @@ document.addEventListener("DOMContentLoaded", () => {
       restoreOrder(orderBeforeDrag);
       return;
     }
-    if (currentOrder().join("\n") !== orderBeforeDrag.join("\n")) persistOrder();
+    if (currentOrder().join("\n") !== orderBeforeDrag.join("\n"))
+      persistOrder();
   });
 
   const params = new URLSearchParams(window.location.search);

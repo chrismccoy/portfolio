@@ -8,7 +8,6 @@ const MAX_NAME = 100;
 const MAX_EMAIL = 254;
 const MAX_MESSAGE = 5000;
 
-
 function renderContactPage(req, res) {
   res.render("contact", {
     eyebrow: config.site.contactEyebrow,
@@ -39,7 +38,8 @@ async function submitContact(req, res) {
     errors.email = "Please enter a valid email address.";
 
   if (!message) errors.message = "Please enter a message.";
-  else if (message.length > MAX_MESSAGE) errors.message = "Message is too long.";
+  else if (message.length > MAX_MESSAGE)
+    errors.message = "Message is too long.";
 
   if (Object.keys(errors).length > 0) {
     return res.status(400).json({

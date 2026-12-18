@@ -4,7 +4,13 @@ setupEnv();
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const path = require("node:path");
-const { ROOT, startApp, snapshotFiles, removeNewFiles, settle } = require("./helpers/app");
+const {
+  ROOT,
+  startApp,
+  snapshotFiles,
+  removeNewFiles,
+  settle,
+} = require("./helpers/app");
 
 const adminAuth = require(path.join(ROOT, "services/adminAuth.service"));
 
@@ -38,7 +44,9 @@ test("logging in issues a new session ID", async () => {
   assert.ok(res.cookie, "login must set a session cookie");
   assert.notEqual(res.cookie, first);
 
-  const stale = await app.request("GET", "/admin/api/projects/anything", { cookie: first });
+  const stale = await app.request("GET", "/admin/api/projects/anything", {
+    cookie: first,
+  });
   assert.equal(stale.status, 401, "the pre-login session ID must stop working");
 });
 
@@ -66,8 +74,12 @@ test("changing the password signs out other sessions but keeps the current one",
   });
   assert.equal(res.status, 200);
 
-  const otherRes = await app.request("GET", "/admin/api/projects/none", { cookie: other });
+  const otherRes = await app.request("GET", "/admin/api/projects/none", {
+    cookie: other,
+  });
   assert.equal(otherRes.status, 401);
-  const mineRes = await app.request("GET", "/admin/api/projects/none", { cookie: mine });
+  const mineRes = await app.request("GET", "/admin/api/projects/none", {
+    cookie: mine,
+  });
   assert.equal(mineRes.status, 404);
 });

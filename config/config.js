@@ -98,10 +98,7 @@ const site = {
     );
   },
   get contactEyebrow() {
-    return settings.getString(
-      "contact_eyebrow",
-      "We'd love to hear from you",
-    );
+    return settings.getString("contact_eyebrow", "We'd love to hear from you");
   },
   get contactHeading() {
     return settings.getString("contact_heading", "Get in");
@@ -123,7 +120,9 @@ const site = {
 };
 
 const config = {
-  port: /^\d+$/.test(process.env.PORT || "") ? parseInt(process.env.PORT, 10) : 3000,
+  port: /^\d+$/.test(process.env.PORT || "")
+    ? parseInt(process.env.PORT, 10)
+    : 3000,
   isProduction: process.env.NODE_ENV === "production",
   sessionSecret: process.env.SESSION_SECRET,
 
@@ -148,8 +147,13 @@ const config = {
       return value === undefined ? emailUseSendmailDefault : value === "1";
     },
     get sendmailPath() {
-      const stored = settings.getString("email_sendmail_path", sendmailPathDefault);
-      return allowedSendmailPaths().includes(stored) ? stored : sendmailPathDefault;
+      const stored = settings.getString(
+        "email_sendmail_path",
+        sendmailPathDefault,
+      );
+      return allowedSendmailPaths().includes(stored)
+        ? stored
+        : sendmailPathDefault;
     },
     get fromName() {
       return settings.getString("email_from_name", fromDefault.name);

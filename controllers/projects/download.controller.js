@@ -23,7 +23,10 @@ function serveProjectFile(req, res) {
 
   const safeName = path.basename(project.filename);
   const filePath = path.join(DOWNLOAD_DIR, safeName);
-  if (!filePath.startsWith(DOWNLOAD_DIR + path.sep) || !fs.existsSync(filePath)) {
+  if (
+    !filePath.startsWith(DOWNLOAD_DIR + path.sep) ||
+    !fs.existsSync(filePath)
+  ) {
     return res.status(404).render("404", { siteTitle: res.locals.siteTitle });
   }
 

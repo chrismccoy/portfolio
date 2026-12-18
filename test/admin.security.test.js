@@ -21,7 +21,9 @@ let snapshot;
 
 const projectService = require(path.join(ROOT, "services/project.service"));
 const categoryService = require(path.join(ROOT, "services/category.service"));
-const projectImageService = require(path.join(ROOT, "services/projectImage.service"));
+const projectImageService = require(
+  path.join(ROOT, "services/projectImage.service"),
+);
 const settingsService = require(path.join(ROOT, "services/settings.service"));
 const config = require(path.join(ROOT, "config/config"));
 
@@ -100,17 +102,24 @@ test("accepts an admin write from the site's own Referer", async () => {
 
 test("a POST with ?_method=DELETE does not delete a project", async () => {
   seedProject("override-target");
-  await app.request("POST", "/admin/api/projects/override-target?_method=DELETE", {
-    cookie,
-    form: { x: "1" },
-  });
+  await app.request(
+    "POST",
+    "/admin/api/projects/override-target?_method=DELETE",
+    {
+      cookie,
+      form: { x: "1" },
+    },
+  );
   assert.ok(projectService.getProjectById("override-target"));
 });
 
 test("refuses a sendmail path outside the allowlist", async () => {
   const res = await app.request("POST", "/admin/api/settings", {
     cookie,
-    json: settingsBody({ email_transport: "sendmail", email_sendmail_path: "/bin/sh" }),
+    json: settingsBody({
+      email_transport: "sendmail",
+      email_sendmail_path: "/bin/sh",
+    }),
   });
   assert.equal(res.status, 400);
   assert.notEqual(config.email.sendmailPath, "/bin/sh");
@@ -147,11 +156,18 @@ test("clears the stored SMTP password when asked", async () => {
 test("rejects a non-image file name sent with an image MIME type", async () => {
   const res = await app.request("POST", "/admin/api/settings/og-image", {
     cookie,
-    multipart: fileForm("image", "x.html", "image/png", "<script>alert(1)</script>"),
+    multipart: fileForm(
+      "image",
+      "x.html",
+      "image/png",
+      "<script>alert(1)</script>",
+    ),
   });
   assert.equal(res.status, 400);
   await settle();
-  const html = newFilesSince(snapshot, UPLOADS).filter((f) => f.endsWith(".html"));
+  const html = newFilesSince(snapshot, UPLOADS).filter((f) =>
+    f.endsWith(".html"),
+  );
   assert.deepEqual(html, []);
 });
 
@@ -198,7 +214,10 @@ test("keeps the old OG image when saving the new one fails", async () => {
     settingsService.setMany = original;
   }
   await settle();
-  assert.ok(fs.existsSync(oldFile), "the stored OG image must survive a failed save");
+  assert.ok(
+    fs.existsSync(oldFile),
+    "the stored OG image must survive a failed save",
+  );
 });
 
 test("an edit cannot point the card image at another file", async () => {
@@ -222,12 +241,17 @@ test("an edit cannot point the card image at another file", async () => {
 test("delete_images only removes images of the project being edited", async () => {
   seedProject("edited");
   seedProject("bystander");
-  const [img] = projectImageService.addImages("bystander", ["/galleries/bystander/a.png"]);
+  const [img] = projectImageService.addImages("bystander", [
+    "/galleries/bystander/a.png",
+  ]);
 
   const form = new FormData();
   form.append("name", "edited");
   form.append("delete_images", img.id);
-  await app.request("PUT", "/admin/api/projects/edited", { cookie, multipart: form });
+  await app.request("PUT", "/admin/api/projects/edited", {
+    cookie,
+    multipart: form,
+  });
 
   assert.equal(projectImageService.getImagesForProject("bystander").length, 1);
 });
@@ -236,7 +260,10 @@ test("rejects a project link that is not http or https", async () => {
   const form = new FormData();
   form.append("name", "Bad link");
   form.append("site_url", "javascript:alert(1)");
-  const res = await app.request("POST", "/admin/api/projects", { cookie, multipart: form });
+  const res = await app.request("POST", "/admin/api/projects", {
+    cookie,
+    multipart: form,
+  });
   assert.equal(res.status, 400);
 });
 
@@ -244,6 +271,9 @@ test("rejects a download file name that does not exist in private_downloads", as
   const form = new FormData();
   form.append("name", "Missing file");
   form.append("filename", "no-such-file-anywhere.zip");
-  const res = await app.request("POST", "/admin/api/projects", { cookie, multipart: form });
+  const res = await app.request("POST", "/admin/api/projects", {
+    cookie,
+    multipart: form,
+  });
   assert.equal(res.status, 400);
 });

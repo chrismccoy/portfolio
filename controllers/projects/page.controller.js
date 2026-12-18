@@ -11,10 +11,15 @@ function renderNotFound(res) {
   res.status(404).render("404", { siteTitle: config.site.siteTitle });
 }
 
-
-
 function renderProjectGrid(req, res, opts) {
-  const { total, fetchPage, basePath, activeCategory, showCategoryFilter, heroOverride } = opts;
+  const {
+    total,
+    fetchPage,
+    basePath,
+    activeCategory,
+    showCategoryFilter,
+    heroOverride,
+  } = opts;
   const itemsPerPage = config.itemsPerPage;
 
   const page = paginate({
@@ -33,7 +38,9 @@ function renderProjectGrid(req, res, opts) {
 
   const paginatedProjects = fetchPage(itemsPerPage, page.startIndex);
 
-  const tagMap = tagService.getTagsForProjects(paginatedProjects.map((p) => p.id));
+  const tagMap = tagService.getTagsForProjects(
+    paginatedProjects.map((p) => p.id),
+  );
   paginatedProjects.forEach((p) => {
     p.tags = tagMap[p.id] || [];
   });
@@ -112,24 +119,29 @@ function renderProjectsPage(req, res) {
     seoDescription: activeCategory
       ? `Projects in ${activeCategory.name}.`
       : config.seo.defaultDescription,
-    breadcrumbs: isArchive && activeCategory
-      ? [
-          { name: "Home", url: "/" },
-          { name: activeCategory.name, url: `/category/${activeCategory.id}` },
-        ]
-      : undefined,
-    heroOverride: isArchive && activeCategory
-      ? {
-          heroIcon:
-            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>',
-          heroBadge: activeCategory.name,
-          heroHeadingIcon:
-            '<svg width="0.85em" height="0.85em" class="inline-block align-middle" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2h-8l-2-2z"/></svg>',
-          heroHeading: "",
-          heroHighlight: activeCategory.name,
-          heroSubtitle: `Projects in "${activeCategory.name}".`,
-        }
-      : undefined,
+    breadcrumbs:
+      isArchive && activeCategory
+        ? [
+            { name: "Home", url: "/" },
+            {
+              name: activeCategory.name,
+              url: `/category/${activeCategory.id}`,
+            },
+          ]
+        : undefined,
+    heroOverride:
+      isArchive && activeCategory
+        ? {
+            heroIcon:
+              '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>',
+            heroBadge: activeCategory.name,
+            heroHeadingIcon:
+              '<svg width="0.85em" height="0.85em" class="inline-block align-middle" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2h-8l-2-2z"/></svg>',
+            heroHeading: "",
+            heroHighlight: activeCategory.name,
+            heroSubtitle: `Projects in "${activeCategory.name}".`,
+          }
+        : undefined,
   });
 }
 
@@ -173,7 +185,8 @@ function renderProjectPage(req, res) {
     : null;
 
   const crumbs = [{ name: "Home", url: "/" }];
-  if (category) crumbs.push({ name: category.name, url: `/category/${category.id}` });
+  if (category)
+    crumbs.push({ name: category.name, url: `/category/${category.id}` });
   crumbs.push({ name: project.name, url: `/project/${project.id}` });
 
   res.render("projects/project", {

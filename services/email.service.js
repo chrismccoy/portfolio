@@ -22,7 +22,8 @@ function getTransporter() {
   const options = transportOptions();
   const key = JSON.stringify(options);
   if (cached && cached.key === key) return cached.transport;
-  if (cached && typeof cached.transport.close === "function") cached.transport.close();
+  if (cached && typeof cached.transport.close === "function")
+    cached.transport.close();
   cached = { key, transport: nodemailer.createTransport(options) };
   return cached.transport;
 }
@@ -44,7 +45,9 @@ function escapeHtml(value) {
 async function sendContactMessage(contact) {
   const to = config.email.fromEmail;
   if (!to) {
-    console.error("Contact message not sent: no site email address configured.");
+    console.error(
+      "Contact message not sent: no site email address configured.",
+    );
     return false;
   }
 

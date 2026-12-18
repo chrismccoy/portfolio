@@ -30,7 +30,9 @@ const { loadAdminAccess } = require("./config/adminAccess");
 const { adminAllowList, guardPaths } = require("./middleware/adminAllowList");
 
 if (!config.sessionSecret) {
-  console.error("SESSION_SECRET is not set. Add a long random value to .env and restart.");
+  console.error(
+    "SESSION_SECRET is not set. Add a long random value to .env and restart.",
+  );
   process.exit(1);
 }
 
@@ -42,7 +44,11 @@ try {
   process.exit(1);
 }
 
-const ADMIN_ONLY_FILES = ["/js/admin-dashboard.js", "/js/tag-input.js", "/js/markdown-upload.js"];
+const ADMIN_ONLY_FILES = [
+  "/js/admin-dashboard.js",
+  "/js/tag-input.js",
+  "/js/markdown-upload.js",
+];
 
 const projectRoutes = require("./routes/projects.routes");
 
@@ -58,11 +64,14 @@ app.set("views", path.join(__dirname, "views"));
 
 function refuseAdmin(req, res) {
   const isApi = /^\/admin\/api\//i.test(req.originalUrl || "");
-  if (isApi || req.accepts(["html", "json"]) === "json") return res.json({ error: "Forbidden" });
+  if (isApi || req.accepts(["html", "json"]) === "json")
+    return res.json({ error: "Forbidden" });
   return res.render("admin/forbidden");
 }
 
-const adminGuard = adminAllowList(adminAccess.adminAllowedIps, { refuse: refuseAdmin });
+const adminGuard = adminAllowList(adminAccess.adminAllowedIps, {
+  refuse: refuseAdmin,
+});
 
 app.use("/admin", adminGuard);
 

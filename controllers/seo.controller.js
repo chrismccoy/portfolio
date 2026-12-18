@@ -7,7 +7,14 @@ const tagService = require("../services/tag.service");
 function escapeXml(text) {
   return String(text).replace(
     /[&<>"']/g,
-    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c],
+    (c) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&apos;",
+      })[c],
   );
 }
 
@@ -21,13 +28,15 @@ function robots(req, res) {
 }
 
 function sitemap(req, res) {
-  if (config.seo.discourage) return res.status(404).type("text/plain").send("Not found");
+  if (config.seo.discourage)
+    return res.status(404).type("text/plain").send("Not found");
   const urls = [];
   const add = (path) => urls.push(seo.absoluteUrl(req, path));
 
   add("/");
   for (const p of projectService.getListedProjects()) add(`/project/${p.id}`);
-  for (const c of categoryService.getNonEmptyCategories()) add(`/category/${c.id}`);
+  for (const c of categoryService.getNonEmptyCategories())
+    add(`/category/${c.id}`);
   for (const t of tagService.getListedTags()) add(`/tag/${t.id}`);
 
   const body =

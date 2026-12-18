@@ -22,7 +22,9 @@ function thumbnailsActive() {
 }
 
 function toIdArray(value) {
-  return [].concat(value || []).filter((v) => typeof v === "string" && v.trim());
+  return []
+    .concat(value || [])
+    .filter((v) => typeof v === "string" && v.trim());
 }
 
 function renderDashboard(req, res) {
@@ -112,7 +114,10 @@ function renderEditProjectPage(req, res) {
     res.render("admin/edit-project", {
       project,
       categories: categoryService.getAllCategories(),
-      tagsValue: tagService.getTagsForProject(project.id).map((t) => t.name).join(", "),
+      tagsValue: tagService
+        .getTagsForProject(project.id)
+        .map((t) => t.name)
+        .join(", "),
       galleryImages: projectImageService.getImagesForProject(project.id),
     });
   } catch (error) {
@@ -176,7 +181,8 @@ function removeMovedGallery(paths, thumbs) {
 }
 
 function deleteDownloadIfUnused(filename) {
-  if (filename && !projectService.isFilenameInUse(filename)) deleteDownload(filename);
+  if (filename && !projectService.isFilenameInUse(filename))
+    deleteDownload(filename);
 }
 
 async function createProject(req, res) {
@@ -195,7 +201,10 @@ async function createProject(req, res) {
     let filename = "";
     if (projectFile) {
       filename = projectFile.filename;
-    } else if (typeof req.body.filename === "string" && req.body.filename.trim()) {
+    } else if (
+      typeof req.body.filename === "string" &&
+      req.body.filename.trim()
+    ) {
       filename = req.body.filename.trim();
       if (!downloadExists(filename)) {
         removeUploadedFiles(req);
@@ -226,7 +235,9 @@ async function createProject(req, res) {
       if (moved.length) projectImageService.addImages(id, moved, thumbs);
     })();
 
-    res.status(201).json({ success: true, project: projectService.getProjectById(id) });
+    res
+      .status(201)
+      .json({ success: true, project: projectService.getProjectById(id) });
   } catch (error) {
     console.error("Error saving project:", error);
     removeUploadedFiles(req);
@@ -243,7 +254,9 @@ async function updateProject(req, res) {
     const existing = projectService.getProjectById(id);
     if (!existing) {
       removeUploadedFiles(req);
-      return res.status(404).json({ success: false, message: "Project not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Project not found" });
     }
 
     const fields = readProjectFields(req.body);
@@ -266,7 +279,11 @@ async function updateProject(req, res) {
     const removedImages = [];
     let updated;
     db.transaction(() => {
-      updated = projectService.updateProject(id, { ...fields.data, image, filename });
+      updated = projectService.updateProject(id, {
+        ...fields.data,
+        image,
+        filename,
+      });
       tagService.setProjectTags(id, req.body.tags);
       for (const imageId of toIdArray(req.body.delete_images)) {
         const removed = projectImageService.deleteImage(imageId, id);
@@ -275,8 +292,10 @@ async function updateProject(req, res) {
       if (moved.length) projectImageService.addImages(id, moved, thumbs);
     })();
 
-    if (imageFile && existing.image !== image) deletePublicUpload(existing.image);
-    if (projectFile && existing.filename !== filename) deleteDownloadIfUnused(existing.filename);
+    if (imageFile && existing.image !== image)
+      deletePublicUpload(existing.image);
+    if (projectFile && existing.filename !== filename)
+      deleteDownloadIfUnused(existing.filename);
     for (const removed of removedImages) {
       deletePublicUpload(removed.path);
       if (removed.thumb_path) deletePublicUpload(removed.thumb_path);
@@ -296,7 +315,8 @@ async function updateProject(req, res) {
 function reorderProjects(req, res) {
   try {
     const { order } = req.body;
-    const startIndex = req.body.startIndex === undefined ? 0 : Number(req.body.startIndex);
+    const startIndex =
+      req.body.startIndex === undefined ? 0 : Number(req.body.startIndex);
 
     if (
       !Array.isArray(order) ||

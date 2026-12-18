@@ -103,14 +103,28 @@ async function startApp() {
       headers["content-type"] = encoded.headers.get("content-type");
     }
     if (opts.cookie) headers.cookie = opts.cookie;
-    const hasOrigin = Object.keys(headers).some((h) => h.toLowerCase() === "origin");
-    if (method !== "GET" && method !== "HEAD" && !hasOrigin && opts.origin !== null) {
+    const hasOrigin = Object.keys(headers).some(
+      (h) => h.toLowerCase() === "origin",
+    );
+    if (
+      method !== "GET" &&
+      method !== "HEAD" &&
+      !hasOrigin &&
+      opts.origin !== null
+    ) {
       headers.origin = base;
     }
 
     return new Promise((resolve, reject) => {
       const req = http.request(
-        { host: "127.0.0.1", port, method, path: urlPath, headers, agent: false },
+        {
+          host: "127.0.0.1",
+          port,
+          method,
+          path: urlPath,
+          headers,
+          agent: false,
+        },
         (res) => {
           const chunks = [];
           res.on("data", (c) => chunks.push(c));
@@ -137,7 +151,8 @@ async function startApp() {
       json: { username: ADMIN_USERNAME, password },
       cookie,
     });
-    if (res.status !== 200) throw new Error(`login failed: ${res.status} ${res.text}`);
+    if (res.status !== 200)
+      throw new Error(`login failed: ${res.status} ${res.text}`);
     return res.cookie || cookie;
   }
 

@@ -11,7 +11,9 @@
     var thumbImg = el.querySelector("img");
     return {
       src: el.getAttribute("data-src") || el.getAttribute("href"),
-      preview: thumbImg ? thumbImg.getAttribute("src") : el.getAttribute("data-src"),
+      preview: thumbImg
+        ? thumbImg.getAttribute("src")
+        : el.getAttribute("data-src"),
     };
   });
 
@@ -141,12 +143,15 @@
     lb.classList.remove("flex");
     document.body.style.overflow = "";
     img.src = "";
-    if (openedFrom && typeof openedFrom.focus === "function") openedFrom.focus();
+    if (openedFrom && typeof openedFrom.focus === "function")
+      openedFrom.focus();
     openedFrom = null;
   }
 
   function trapFocus(e) {
-    var focusables = Array.prototype.slice.call(lb.querySelectorAll("a[href], button"));
+    var focusables = Array.prototype.slice.call(
+      lb.querySelectorAll("a[href], button"),
+    );
     if (!focusables.length) return;
     var first = focusables[0];
     var last = focusables[focusables.length - 1];

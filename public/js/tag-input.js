@@ -9,7 +9,9 @@
 
   var tags = (hidden.value || "")
     .split(",")
-    .map(function (t) { return t.trim(); })
+    .map(function (t) {
+      return t.trim();
+    })
     .filter(Boolean);
 
   function sync() {
@@ -40,7 +42,9 @@
       var value = part.trim();
       if (!value) return;
       var lower = value.toLowerCase();
-      var exists = tags.some(function (t) { return t.toLowerCase() === lower; });
+      var exists = tags.some(function (t) {
+        return t.toLowerCase() === lower;
+      });
       if (!exists) {
         tags.push(value);
         changed = true;

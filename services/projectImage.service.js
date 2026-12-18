@@ -13,7 +13,9 @@ const stmtInsert = db.prepare(`
 const stmtGetById = db.prepare(
   "SELECT * FROM project_images WHERE id = ? AND project_id = ?",
 );
-const stmtDelete = db.prepare("DELETE FROM project_images WHERE id = ? AND project_id = ?");
+const stmtDelete = db.prepare(
+  "DELETE FROM project_images WHERE id = ? AND project_id = ?",
+);
 
 function getImagesForProject(projectId) {
   return stmtGetForProject.all(projectId);

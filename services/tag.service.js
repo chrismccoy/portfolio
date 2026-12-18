@@ -31,7 +31,9 @@ const stmtGetForProject = db.prepare(`
   ORDER BY t.name ASC
 `);
 
-const stmtDeleteJoins = db.prepare("DELETE FROM project_tags WHERE project_id = ?");
+const stmtDeleteJoins = db.prepare(
+  "DELETE FROM project_tags WHERE project_id = ?",
+);
 const stmtInsertJoin = db.prepare(
   "INSERT OR IGNORE INTO project_tags (project_id, tag_id) VALUES (?, ?)",
 );
@@ -63,7 +65,10 @@ function parseNames(rawNames) {
 function tagId(name) {
   const slug = slugify(name);
   if (slug) return slug;
-  const digest = crypto.createHash("sha1").update(name.toLowerCase()).digest("hex");
+  const digest = crypto
+    .createHash("sha1")
+    .update(name.toLowerCase())
+    .digest("hex");
   return `tag-${digest.slice(0, 10)}`;
 }
 

@@ -2,7 +2,7 @@
   var wraps = document.querySelectorAll("[data-md-upload]");
   if (!wraps.length) return;
 
-  var MAX_BYTES = 3 * 1024 * 1024; 
+  var MAX_BYTES = 3 * 1024 * 1024;
   var NAME_RE = /\.(md|markdown)$/i;
 
   var modal, modalCard, btnReplace, btnCancel, resolveFn, lastTrigger;
@@ -28,8 +28,12 @@
     btnReplace = modal.querySelector("[data-md-modal-replace]");
     btnCancel = modal.querySelector("[data-md-modal-cancel]");
 
-    btnReplace.addEventListener("click", function () { close(true); });
-    btnCancel.addEventListener("click", function () { close(false); });
+    btnReplace.addEventListener("click", function () {
+      close(true);
+    });
+    btnCancel.addEventListener("click", function () {
+      close(false);
+    });
     modal.addEventListener("mousedown", function (e) {
       if (e.target === modal) close(false);
     });
@@ -45,26 +49,36 @@
     var first = focusables[0];
     var last = focusables[focusables.length - 1];
     if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault(); last.focus();
+      e.preventDefault();
+      last.focus();
     } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault(); first.focus();
+      e.preventDefault();
+      first.focus();
     }
   }
 
   function confirmReplace(trigger) {
-    if (resolveFn) { resolveFn(false); resolveFn = null; }
+    if (resolveFn) {
+      resolveFn(false);
+      resolveFn = null;
+    }
     lastTrigger = trigger || null;
     modal.classList.remove("hidden");
     modal.classList.add("flex");
     btnReplace.focus();
-    return new Promise(function (resolve) { resolveFn = resolve; });
+    return new Promise(function (resolve) {
+      resolveFn = resolve;
+    });
   }
 
   function close(result) {
     modal.classList.add("hidden");
     modal.classList.remove("flex");
     if (lastTrigger && lastTrigger.focus) lastTrigger.focus();
-    if (resolveFn) { resolveFn(result); resolveFn = null; }
+    if (resolveFn) {
+      resolveFn(result);
+      resolveFn = null;
+    }
   }
 
   buildModal();
@@ -104,7 +118,9 @@
       errorEl.classList.add("hidden");
     }
 
-    btn.addEventListener("click", function () { input.click(); });
+    btn.addEventListener("click", function () {
+      input.click();
+    });
 
     input.addEventListener("change", function () {
       clearError();
@@ -132,7 +148,8 @@
         };
         if (target.value.trim()) {
           confirmReplace(btn).then(function (ok) {
-            if (ok) apply(); else input.value = "";
+            if (ok) apply();
+            else input.value = "";
           });
         } else {
           apply();

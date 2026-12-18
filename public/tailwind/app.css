@@ -120,8 +120,7 @@ html {
 }
 
 body {
-  background:
-    radial-gradient(
+  background: radial-gradient(
       circle at 10% 10%,
       rgba(45, 136, 255, 0.1),
       transparent 22%

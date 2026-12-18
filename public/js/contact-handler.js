@@ -99,13 +99,19 @@
         showFieldError("name", "Please enter your name.");
         valid = false;
       } else if (values.name.length > MAX_LENGTH.name) {
-        showFieldError("name", `Name is too long (at most ${MAX_LENGTH.name} characters).`);
+        showFieldError(
+          "name",
+          `Name is too long (at most ${MAX_LENGTH.name} characters).`,
+        );
         valid = false;
       }
       if (!values.email) {
         showFieldError("email", "Please enter your email address.");
         valid = false;
-      } else if (values.email.length > MAX_LENGTH.email || !EMAIL_RE.test(values.email)) {
+      } else if (
+        values.email.length > MAX_LENGTH.email ||
+        !EMAIL_RE.test(values.email)
+      ) {
         showFieldError("email", "Please enter a valid email address.");
         valid = false;
       }
@@ -133,7 +139,9 @@
       if (!values) return;
 
       setSubmitting(true);
-      setNotice('<p class="text-sm text-slate-500 dark:text-slate-400">Sending...</p>');
+      setNotice(
+        '<p class="text-sm text-slate-500 dark:text-slate-400">Sending...</p>',
+      );
 
       try {
         const response = await fetch("/contact/send", {
@@ -158,7 +166,8 @@
           setNotice(
             noticeHtml(
               "Could not send",
-              data.message || "Your message could not be sent. Please try again later.",
+              data.message ||
+                "Your message could not be sent. Please try again later.",
               "error",
             ),
           );
@@ -167,7 +176,11 @@
 
         form.reset();
         setNotice(
-          noticeHtml("Message sent", data.message || "Thanks for reaching out!", "success"),
+          noticeHtml(
+            "Message sent",
+            data.message || "Thanks for reaching out!",
+            "success",
+          ),
         );
       } catch (error) {
         setNotice(

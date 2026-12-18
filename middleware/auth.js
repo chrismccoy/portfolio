@@ -3,7 +3,9 @@ const adminAuth = require("../services/adminAuth.service");
 function isAuthenticated(req) {
   const s = req.session;
   return Boolean(
-    s && s.isLoggedIn && s.credentialsVersion === adminAuth.getCredentialsVersion(),
+    s &&
+      s.isLoggedIn &&
+      s.credentialsVersion === adminAuth.getCredentialsVersion(),
   );
 }
 

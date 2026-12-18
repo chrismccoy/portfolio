@@ -31,7 +31,8 @@ function requireSameOrigin(req, res, next) {
   if (source && allowedHosts(req).has(source)) return next();
   res.status(403).json({
     success: false,
-    message: "This request did not come from the admin panel. Reload the page and try again.",
+    message:
+      "This request did not come from the admin panel. Reload the page and try again.",
   });
 }
 

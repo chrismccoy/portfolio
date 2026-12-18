@@ -5,7 +5,10 @@ const downloadController = require("../controllers/projects/download.controller"
 const router = express.Router();
 
 router.get("/page/:page", pageController.renderProjectsPage);
-router.get("/category/:categoryId/page/:page", pageController.renderProjectsPage);
+router.get(
+  "/category/:categoryId/page/:page",
+  pageController.renderProjectsPage,
+);
 router.get("/category/:categoryId", pageController.renderProjectsPage);
 router.get("/browse/:categoryId/page/:page", pageController.renderProjectsPage);
 router.get("/browse/:categoryId", pageController.renderProjectsPage);

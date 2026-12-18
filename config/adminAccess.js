@@ -29,7 +29,10 @@ function loadAdminAccess(env) {
   }
 
   const fallback = env.NODE_ENV === "production" ? 1 : false;
-  return { adminAllowedIps, trustProxy: explicit === undefined ? fallback : explicit };
+  return {
+    adminAllowedIps,
+    trustProxy: explicit === undefined ? fallback : explicit,
+  };
 }
 
 module.exports = { parseTrustProxy, isTrustProxySet, loadAdminAccess };

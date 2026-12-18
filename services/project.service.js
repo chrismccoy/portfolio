@@ -20,13 +20,17 @@ const stmtGetAllByCategory = db.prepare(
 const stmtGetAllUncategorized = db.prepare(
   `${SELECT_BASE} ${WHERE_UNCATEGORIZED} ${ADMIN_ORDER}`,
 );
-const stmtGetListed = db.prepare(`${SELECT_BASE} ${WHERE_LISTED} ${LISTED_ORDER}`);
+const stmtGetListed = db.prepare(
+  `${SELECT_BASE} ${WHERE_LISTED} ${LISTED_ORDER}`,
+);
 const stmtGetListedByCategory = db.prepare(
   `${SELECT_BASE} ${WHERE_CATEGORY_LISTED} ${LISTED_ORDER}`,
 );
 
 const SEARCH = "(p.name LIKE @like ESCAPE '\\' OR p.id LIKE @like ESCAPE '\\')";
-const stmtSearchAll = db.prepare(`${SELECT_BASE} WHERE ${SEARCH} ${ADMIN_ORDER}`);
+const stmtSearchAll = db.prepare(
+  `${SELECT_BASE} WHERE ${SEARCH} ${ADMIN_ORDER}`,
+);
 const stmtSearchByCategory = db.prepare(
   `${SELECT_BASE} WHERE p.category_id = @category AND ${SEARCH} ${ADMIN_ORDER}`,
 );
@@ -41,11 +45,15 @@ function makeLike(term) {
 const LIMIT = "LIMIT ? OFFSET ?";
 const LIMIT_NAMED = "LIMIT @limit OFFSET @offset";
 
-const stmtGetListedPage = db.prepare(`${SELECT_BASE} ${WHERE_LISTED} ${LISTED_ORDER} ${LIMIT}`);
+const stmtGetListedPage = db.prepare(
+  `${SELECT_BASE} ${WHERE_LISTED} ${LISTED_ORDER} ${LIMIT}`,
+);
 const stmtGetListedByCategoryPage = db.prepare(
   `${SELECT_BASE} ${WHERE_CATEGORY_LISTED} ${LISTED_ORDER} ${LIMIT}`,
 );
-const stmtCountListed = db.prepare("SELECT COUNT(*) AS n FROM projects p WHERE p.noindex = 0");
+const stmtCountListed = db.prepare(
+  "SELECT COUNT(*) AS n FROM projects p WHERE p.noindex = 0",
+);
 const stmtCountListedByCategory = db.prepare(
   "SELECT COUNT(*) AS n FROM projects p WHERE p.category_id = ? AND p.noindex = 0",
 );
@@ -73,7 +81,9 @@ const stmtCountAllByCategory = db.prepare(
 const stmtCountAllUncategorized = db.prepare(
   "SELECT COUNT(*) AS n FROM projects WHERE category_id IS NULL",
 );
-const stmtCountSearchAll = db.prepare(`SELECT COUNT(*) AS n FROM projects p WHERE ${SEARCH}`);
+const stmtCountSearchAll = db.prepare(
+  `SELECT COUNT(*) AS n FROM projects p WHERE ${SEARCH}`,
+);
 const stmtCountSearchByCategory = db.prepare(
   `SELECT COUNT(*) AS n FROM projects p WHERE p.category_id = @category AND ${SEARCH}`,
 );
@@ -83,7 +93,9 @@ const stmtCountSearchUncategorized = db.prepare(
 
 const stmtGetById = db.prepare(`${SELECT_BASE} WHERE p.id = ?`);
 
-const stmtMinSortOrder = db.prepare("SELECT MIN(sort_order) AS min FROM projects");
+const stmtMinSortOrder = db.prepare(
+  "SELECT MIN(sort_order) AS min FROM projects",
+);
 
 const stmtInsert = db.prepare(`
   INSERT INTO projects (id, name, text, filename, image, description, sticky, sort_order, created_at, category_id, note, site_url, live_demo, noindex)
@@ -105,14 +117,18 @@ const stmtSetSortOrder = db.prepare(
 
 const stmtDelete = db.prepare("DELETE FROM projects WHERE id = ?");
 
-const stmtCountByFilename = db.prepare("SELECT COUNT(*) AS n FROM projects WHERE filename = ?");
+const stmtCountByFilename = db.prepare(
+  "SELECT COUNT(*) AS n FROM projects WHERE filename = ?",
+);
 
 function getAllProjects(categoryId, q) {
   const term = (q || "").trim();
   if (term) {
     const like = makeLike(term);
-    if (categoryId === "uncategorized") return stmtSearchUncategorized.all({ like });
-    if (categoryId) return stmtSearchByCategory.all({ category: categoryId, like });
+    if (categoryId === "uncategorized")
+      return stmtSearchUncategorized.all({ like });
+    if (categoryId)
+      return stmtSearchByCategory.all({ category: categoryId, like });
     return stmtSearchAll.all({ like });
   }
   if (categoryId === "uncategorized") return stmtGetAllUncategorized.all();
@@ -128,12 +144,19 @@ function getAllProjectsPage(categoryId, q, limit, offset) {
       return stmtSearchUncategorizedPage.all({ like, limit, offset });
     }
     if (categoryId) {
-      return stmtSearchByCategoryPage.all({ category: categoryId, like, limit, offset });
+      return stmtSearchByCategoryPage.all({
+        category: categoryId,
+        like,
+        limit,
+        offset,
+      });
     }
     return stmtSearchAllPage.all({ like, limit, offset });
   }
-  if (categoryId === "uncategorized") return stmtGetAllUncategorizedPage.all(limit, offset);
-  if (categoryId) return stmtGetAllByCategoryPage.all(categoryId, limit, offset);
+  if (categoryId === "uncategorized")
+    return stmtGetAllUncategorizedPage.all(limit, offset);
+  if (categoryId)
+    return stmtGetAllByCategoryPage.all(categoryId, limit, offset);
   return stmtGetAllPage.all(limit, offset);
 }
 
@@ -141,8 +164,10 @@ function countAllProjects(categoryId, q) {
   const term = (q || "").trim();
   if (term) {
     const like = makeLike(term);
-    if (categoryId === "uncategorized") return stmtCountSearchUncategorized.get({ like }).n;
-    if (categoryId) return stmtCountSearchByCategory.get({ category: categoryId, like }).n;
+    if (categoryId === "uncategorized")
+      return stmtCountSearchUncategorized.get({ like }).n;
+    if (categoryId)
+      return stmtCountSearchByCategory.get({ category: categoryId, like }).n;
     return stmtCountSearchAll.get({ like }).n;
   }
   if (categoryId === "uncategorized") return stmtCountAllUncategorized.get().n;

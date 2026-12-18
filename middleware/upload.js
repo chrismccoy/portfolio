@@ -34,10 +34,16 @@ const storage = multer.diskStorage({
   filename: (_req, file, cb) => {
     if (file.fieldname === "image") {
       const ext = path.extname(file.originalname).toLowerCase();
-      cb(null, `project-${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`);
+      cb(
+        null,
+        `project-${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`,
+      );
     } else if (file.fieldname === "gallery") {
       const ext = path.extname(file.originalname).toLowerCase();
-      cb(null, `gallery-${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`);
+      cb(
+        null,
+        `gallery-${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`,
+      );
     } else {
       const dir = path.join(__dirname, "../private_downloads");
       cb(null, freeName(dir, path.basename(file.originalname)));
@@ -92,7 +98,9 @@ function removeUploadedFiles(req, except = []) {
 
 function formatBytes(bytes) {
   const mb = 1024 * 1024;
-  return bytes >= mb ? `${Math.floor(bytes / mb)} MB` : `${Math.ceil(bytes / 1024)} KB`;
+  return bytes >= mb
+    ? `${Math.floor(bytes / mb)} MB`
+    : `${Math.ceil(bytes / 1024)} KB`;
 }
 
 function limitImageSize(req, res, next) {
@@ -112,7 +120,15 @@ function uploadFields(spec) {
 }
 
 function isAllowedImageName(name) {
-  return Object.prototype.hasOwnProperty.call(IMAGE_TYPES, path.extname(name).toLowerCase());
+  return Object.prototype.hasOwnProperty.call(
+    IMAGE_TYPES,
+    path.extname(name).toLowerCase(),
+  );
 }
 
-module.exports = { uploadFields, removeUploadedFiles, isAllowedImageName, freeName };
+module.exports = {
+  uploadFields,
+  removeUploadedFiles,
+  isAllowedImageName,
+  freeName,
+};

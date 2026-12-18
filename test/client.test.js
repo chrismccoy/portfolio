@@ -37,7 +37,6 @@ function fetchStub(status, body, type = "application/json") {
   return stub;
 }
 
-
 const TAG_HTML = `
   <form><div data-tag-input-wrap>
     <div data-tag-chips></div>
@@ -48,7 +47,9 @@ const TAG_HTML = `
 function addTag(page, value) {
   const input = page.document.querySelector("[data-tag-input]");
   input.value = value;
-  input.dispatchEvent(new page.window.KeyboardEvent("keydown", { key: "Enter" }));
+  input.dispatchEvent(
+    new page.window.KeyboardEvent("keydown", { key: "Enter" }),
+  );
 }
 
 test("pasting comma-separated tags adds one chip per tag", () => {
@@ -56,16 +57,21 @@ test("pasting comma-separated tags adds one chip per tag", () => {
   addTag(page, "web, tailwind");
   const chips = page.document.querySelectorAll("[data-tag-chips] > span");
   assert.equal(chips.length, 2);
-  assert.equal(page.document.querySelector('input[name="tags"]').value, "web, tailwind");
+  assert.equal(
+    page.document.querySelector('input[name="tags"]').value,
+    "web, tailwind",
+  );
 });
 
 test("a tag that differs only in case is not added twice", () => {
   const page = load(TAG_HTML, "tag-input.js");
   addTag(page, "React");
   addTag(page, "react");
-  assert.equal(page.document.querySelectorAll("[data-tag-chips] > span").length, 1);
+  assert.equal(
+    page.document.querySelectorAll("[data-tag-chips] > span").length,
+    1,
+  );
 });
-
 
 const CONTACT_HTML = `
   <form id="contact-form">
@@ -94,7 +100,11 @@ test("the contact script defines no page globals", () => {
 
 test("an HTML error page from the server shows a readable message", async () => {
   const page = load(CONTACT_HTML, "contact-handler.js", {
-    fetch: fetchStub(500, "<!DOCTYPE html><h1>Internal Server Error</h1>", "text/html"),
+    fetch: fetchStub(
+      500,
+      "<!DOCTYPE html><h1>Internal Server Error</h1>",
+      "text/html",
+    ),
   });
   submitContact(page, { name: "Ann", email: "ann@example.com", message: "Hi" });
   await wait();
@@ -106,20 +116,28 @@ test("an HTML error page from the server shows a readable message", async () => 
 test("a name over the server's length limit is caught before sending", async () => {
   const fetch = fetchStub(200, "{}");
   const page = load(CONTACT_HTML, "contact-handler.js", { fetch });
-  submitContact(page, { name: "x".repeat(101), email: "ann@example.com", message: "Hi" });
+  submitContact(page, {
+    name: "x".repeat(101),
+    email: "ann@example.com",
+    message: "Hi",
+  });
   await wait();
   assert.equal(fetch.calls.length, 0);
-  assert.equal(page.document.getElementById("error-name").classList.contains("hidden"), false);
+  assert.equal(
+    page.document.getElementById("error-name").classList.contains("hidden"),
+    false,
+  );
 });
 
 test("a contact form without a notice area does not crash", async () => {
   const html = CONTACT_HTML.replace('<div id="notice-container"></div>', "");
-  const page = load(html, "contact-handler.js", { fetch: fetchStub(200, "{}") });
+  const page = load(html, "contact-handler.js", {
+    fetch: fetchStub(200, "{}"),
+  });
   submitContact(page, { name: "Ann", email: "ann@example.com", message: "Hi" });
   await wait();
   assert.deepEqual(page.errors, []);
 });
-
 
 const DASH_HTML = `
   <div id="projects-view-container"><div id="projects-table-container"><table>
@@ -132,7 +150,10 @@ const DASH_HTML = `
   <div id="toast-notification" class="hidden"><span id="toast-message"></span></div>`;
 
 function drag(page, target, type, props = {}) {
-  const event = new page.window.Event(type, { bubbles: true, cancelable: true });
+  const event = new page.window.Event(type, {
+    bubbles: true,
+    cancelable: true,
+  });
   Object.defineProperty(event, "dataTransfer", {
     value: { effectAllowed: "", dropEffect: props.dropEffect || "move" },
   });
@@ -183,7 +204,10 @@ test("a completed drag that moves a row saves the new order", async () => {
 });
 
 test("an expired session on delete says so instead of reporting a network error", async () => {
-  const fetch = fetchStub(401, '{"success":false,"message":"Your session has expired."}');
+  const fetch = fetchStub(
+    401,
+    '{"success":false,"message":"Your session has expired."}',
+  );
   const page = load(DASH_HTML, "admin-dashboard.js", { fetch });
   page.document.querySelector(".delete-btn").click();
   page.document.querySelector(".confirm-delete-btn").click();
@@ -191,7 +215,6 @@ test("an expired session on delete says so instead of reporting a network error"
   const toast = page.document.getElementById("toast-message").textContent;
   assert.match(toast, /session/i);
 });
-
 
 const GALLERY_HTML = `
   <div data-gallery>
@@ -211,7 +234,9 @@ test("closing the lightbox cancels a pending image change", async () => {
   const items = page.document.querySelectorAll("[data-gallery-item]");
   items[0].click();
   page.document.querySelector("[data-lb-next]").click();
-  page.document.dispatchEvent(new page.window.KeyboardEvent("keydown", { key: "Escape" }));
+  page.document.dispatchEvent(
+    new page.window.KeyboardEvent("keydown", { key: "Escape" }),
+  );
   await wait(250);
   const img = page.document.querySelector("[data-lb-img]");
   assert.equal(img.getAttribute("src"), "");
@@ -221,7 +246,9 @@ test("gallery items open from the keyboard", () => {
   const page = load(GALLERY_HTML, "gallery-lightbox.js");
   const item = page.document.querySelector("[data-gallery-item]");
   assert.equal(item.getAttribute("tabindex"), "0");
-  item.dispatchEvent(new page.window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  item.dispatchEvent(
+    new page.window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+  );
   const lb = page.document.querySelector('[role="dialog"]');
   assert.equal(lb.classList.contains("hidden"), false);
 });
@@ -232,11 +259,15 @@ test("the lightbox takes focus when it opens and gives it back when it closes", 
   item.focus();
   item.click();
   const lb = page.document.querySelector('[role="dialog"]');
-  assert.ok(lb.contains(page.document.activeElement), "focus must move into the dialog");
-  page.document.dispatchEvent(new page.window.KeyboardEvent("keydown", { key: "Escape" }));
+  assert.ok(
+    lb.contains(page.document.activeElement),
+    "focus must move into the dialog",
+  );
+  page.document.dispatchEvent(
+    new page.window.KeyboardEvent("keydown", { key: "Escape" }),
+  );
   assert.equal(page.document.activeElement, item);
 });
-
 
 const MD_HTML = `
   <div data-md-upload>
@@ -261,12 +292,20 @@ test("a second upload while a confirmation is open settles the first one as canc
   files = [new window.File(["# first"], "first.md", { type: "text/markdown" })];
   input.dispatchEvent(new window.Event("change"));
   await wait(50);
-  files = [new window.File(["# second"], "second.md", { type: "text/markdown" })];
+  files = [
+    new window.File(["# second"], "second.md", { type: "text/markdown" }),
+  ];
   input.dispatchEvent(new window.Event("change"));
   await wait(50);
 
-  assert.ok(resets.includes(""), "the first confirmation must settle and reset its input");
+  assert.ok(
+    resets.includes(""),
+    "the first confirmation must settle and reset its input",
+  );
   document.querySelector("[data-md-modal-replace]").click();
   await wait();
-  assert.equal(document.querySelector("[data-md-upload-target]").value, "# second");
+  assert.equal(
+    document.querySelector("[data-md-upload-target]").value,
+    "# second",
+  );
 });

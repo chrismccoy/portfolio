@@ -8,7 +8,12 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const Module = require("node:module");
 const Database = require("better-sqlite3");
-const { ROOT, settle, snapshotFiles, removeNewFiles } = require("./helpers/app");
+const {
+  ROOT,
+  settle,
+  snapshotFiles,
+  removeNewFiles,
+} = require("./helpers/app");
 
 const projectService = require(path.join(ROOT, "services/project.service"));
 const categoryService = require(path.join(ROOT, "services/category.service"));
@@ -29,13 +34,29 @@ test.after(async () => {
 });
 
 test("getProjectById includes the category name", () => {
-  categoryService.createCategory({ id: "tools", name: "Tools", created_at: "" });
-  projectService.createProject({ ...BASE, id: "with-cat", name: "With cat", category_id: "tools" });
-  assert.equal(projectService.getProjectById("with-cat").category_name, "Tools");
+  categoryService.createCategory({
+    id: "tools",
+    name: "Tools",
+    created_at: "",
+  });
+  projectService.createProject({
+    ...BASE,
+    id: "with-cat",
+    name: "With cat",
+    category_id: "tools",
+  });
+  assert.equal(
+    projectService.getProjectById("with-cat").category_name,
+    "Tools",
+  );
 });
 
 test("createProject fills in defaults for missing and undefined fields", () => {
-  projectService.createProject({ id: "minimal", name: "Minimal", sticky: undefined });
+  projectService.createProject({
+    id: "minimal",
+    name: "Minimal",
+    sticky: undefined,
+  });
   const row = projectService.getProjectById("minimal");
   assert.equal(row.text, "");
   assert.equal(row.sticky, 0);
@@ -43,7 +64,10 @@ test("createProject fills in defaults for missing and undefined fields", () => {
 
 test("updateProject returns the stored row, not the merged input", () => {
   projectService.createProject({ ...BASE, id: "upd", name: "Upd" });
-  const result = projectService.updateProject("upd", { name: "Updated", stray: "x" });
+  const result = projectService.updateProject("upd", {
+    name: "Updated",
+    stray: "x",
+  });
   assert.equal(result.name, "Updated");
   assert.equal("stray" in result, false);
 });
@@ -51,7 +75,10 @@ test("updateProject returns the stored row, not the merged input", () => {
 test("setProjectTags skips tag names that are not strings", () => {
   projectService.createProject({ ...BASE, id: "odd-tags", name: "Odd tags" });
   tagService.setProjectTags("odd-tags", ["ok", { evil: 1 }, 5]);
-  assert.deepEqual(tagService.getTagsForProject("odd-tags").map((t) => t.name), ["ok"]);
+  assert.deepEqual(
+    tagService.getTagsForProject("odd-tags").map((t) => t.name),
+    ["ok"],
+  );
 });
 
 test("a tag name without Latin letters still becomes a tag", () => {
@@ -88,8 +115,10 @@ test("settings written by another process are seen without a restart", () => {
   settingsService.getString("site_title");
   const other = new Database(dbPath);
   other
-    .prepare("INSERT INTO settings (key, value) VALUES ('site_title', 'From the CLI') " +
-      "ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+    .prepare(
+      "INSERT INTO settings (key, value) VALUES ('site_title', 'From the CLI') " +
+        "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+    )
     .run();
   other.close();
   assert.equal(settingsService.getString("site_title"), "From the CLI");
@@ -119,7 +148,9 @@ test("lib/markdown does not change marked's shared defaults", () => {
 test("renderMarkdown keeps line breaks and drops data: image URIs", () => {
   const { renderMarkdown } = require(path.join(ROOT, "lib/markdown"));
   assert.match(renderMarkdown("a\nb"), /<br/);
-  const html = renderMarkdown("![x](data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=)");
+  const html = renderMarkdown(
+    "![x](data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=)",
+  );
   assert.equal(html.includes("data:"), false);
 });
 
@@ -137,7 +168,9 @@ test("deletePublicUpload refuses a path that climbs out of the upload folders", 
 });
 
 test("moveGalleryFiles copies when a rename crosses file systems", () => {
-  const { moveGalleryFiles, deleteGalleryDir } = require(path.join(ROOT, "lib/files"));
+  const { moveGalleryFiles, deleteGalleryDir } = require(
+    path.join(ROOT, "lib/files"),
+  );
   const uploads = path.join(ROOT, "public", "uploads");
   fs.mkdirSync(uploads, { recursive: true });
   const src = path.join(uploads, `exdev-${Date.now()}.png`);
@@ -151,7 +184,9 @@ test("moveGalleryFiles copies when a rename crosses file systems", () => {
   };
   let paths;
   try {
-    paths = moveGalleryFiles("exdev-project", [{ path: src, filename: path.basename(src) }]);
+    paths = moveGalleryFiles("exdev-project", [
+      { path: src, filename: path.basename(src) },
+    ]);
   } finally {
     fs.renameSync = original;
   }
@@ -168,7 +203,8 @@ test("a sharp package that fails to load is logged", () => {
   const originalError = console.error;
   const logged = [];
   Module.prototype.require = function (id) {
-    if (id === "sharp") throw new Error("Could not load the sharp native module");
+    if (id === "sharp")
+      throw new Error("Could not load the sharp native module");
     return originalRequire.apply(this, arguments);
   };
   console.error = (...args) => logged.push(args.join(" "));
@@ -180,11 +216,16 @@ test("a sharp package that fails to load is logged", () => {
     console.error = originalError;
     delete require.cache[thumbsPath];
   }
-  assert.ok(logged.some((line) => line.includes("sharp")), "the load error must be logged");
+  assert.ok(
+    logged.some((line) => line.includes("sharp")),
+    "the load error must be logged",
+  );
 });
 
 test("rate-limit numbers are parsed as decimal", () => {
-  const configPath = require.resolve(path.join(ROOT, "config/rateLimit.config.js"));
+  const configPath = require.resolve(
+    path.join(ROOT, "config/rateLimit.config.js"),
+  );
   delete require.cache[configPath];
   const saved = process.env.AUTH_RATE_LIMIT_MAX;
   process.env.AUTH_RATE_LIMIT_MAX = "0x10";
@@ -213,7 +254,10 @@ test("the port from the environment is a number", () => {
 test("the email transport is reused until the email settings change", () => {
   const nodemailer = require("nodemailer");
   const emailService = require(path.join(ROOT, "services/email.service"));
-  settingsService.setMany({ email_use_sendmail: "0", email_host: "smtp.one.invalid" });
+  settingsService.setMany({
+    email_use_sendmail: "0",
+    email_host: "smtp.one.invalid",
+  });
   const original = nodemailer.createTransport;
   let created = 0;
   nodemailer.createTransport = () => {
@@ -256,7 +300,10 @@ test("a sent contact message does not log the visitor's email address", async ()
     nodemailer.createTransport = original;
     console.log = originalLog;
   }
-  assert.equal(logged.some((line) => line.includes("visitor@example.com")), false);
+  assert.equal(
+    logged.some((line) => line.includes("visitor@example.com")),
+    false,
+  );
 });
 
 test("checkLogin does not block the event loop", () => {
@@ -279,21 +326,30 @@ test("checkLogin compares in constant time even when the lengths differ", async 
   } finally {
     crypto.timingSafeEqual = original;
   }
-  assert.ok(calls >= 2, "both the username and the password must reach timingSafeEqual");
+  assert.ok(
+    calls >= 2,
+    "both the username and the password must reach timingSafeEqual",
+  );
 });
 
 test("the initial admin credentials come from config.admin, not process.env", async () => {
   const adminAuth = require(path.join(ROOT, "services/adminAuth.service"));
   const config = require(path.join(ROOT, "config/config"));
   const saved = { ...config.admin };
-  const savedEnv = { user: process.env.ADMIN_USERNAME, pass: process.env.ADMIN_PASSWORD };
+  const savedEnv = {
+    user: process.env.ADMIN_USERNAME,
+    pass: process.env.ADMIN_PASSWORD,
+  };
   config.admin.username = "config-user";
   config.admin.password = "config-password";
   process.env.ADMIN_USERNAME = "env-user";
   process.env.ADMIN_PASSWORD = "env-password";
   try {
     assert.equal(adminAuth.getUsername(), "config-user");
-    assert.equal(await adminAuth.checkLogin("config-user", "config-password"), true);
+    assert.equal(
+      await adminAuth.checkLogin("config-user", "config-password"),
+      true,
+    );
     assert.equal(await adminAuth.checkLogin("env-user", "env-password"), false);
   } finally {
     Object.assign(config.admin, saved);

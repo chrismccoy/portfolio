@@ -64,7 +64,11 @@ async function checkLogin(username, password) {
   return configured && userOk && passOk;
 }
 
-async function changeCredentials({ currentPassword, newUsername, newPassword }) {
+async function changeCredentials({
+  currentPassword,
+  newUsername,
+  newPassword,
+}) {
   if (!(await checkLogin(getUsername(), currentPassword))) {
     return { success: false, message: "Current password is incorrect." };
   }
